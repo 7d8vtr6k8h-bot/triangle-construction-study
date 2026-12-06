@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17324d">
+<title>Triangle Construction Study Hub</title>
+<style>
+:root{--navy:#17324d;--teal:#078c8c;--gold:#d88a18;--ink:#203447;--muted:#617383;--paper:#f4f8fa;--line:#d8e3e9;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#17324d,#176477);color:white;padding:34px max(20px,calc((100% - 1050px)/2))}
+header small{color:#a8e2df;letter-spacing:.12em;font-weight:700}h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:12px 0}header p{max-width:700px;color:#e3eef2;margin-bottom:0}
+nav{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:3;display:flex;gap:8px;overflow:auto;padding:10px max(12px,calc((100% - 1050px)/2))}
+nav a{white-space:nowrap;text-decoration:none;color:var(--navy);font-weight:700;padding:8px 12px;border-radius:9px}nav a:hover{background:#eaf3f5}
+main{max-width:1050px;margin:26px auto;padding:0 18px}.section{margin:28px 0;scroll-margin-top:76px}.section h2{color:var(--navy);font-size:1.55rem;margin-bottom:8px}.intro{color:var(--muted);margin-top:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:white;border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 5px 18px #17324d0b}
+.card h3{margin:0 0 8px;color:var(--navy)}.tag{display:inline-block;font-size:.75rem;font-weight:800;color:#087b79;background:#e6f5f3;border-radius:20px;padding:3px 9px;margin-bottom:8px}
+button,select,input{font:inherit}button{border:0;border-radius:10px;background:var(--navy);color:#fff;padding:10px 15px;font-weight:700;cursor:pointer}button.secondary{background:#e8f0f3;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+button:hover{filter:brightness(1.08)}.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.muted{color:var(--muted);font-size:.92rem}
+.flashcard{min-height:190px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;cursor:pointer;background:white;border:2px solid #cfe2e5;border-radius:18px;padding:24px}.flashcard strong{font-size:1.25rem;color:var(--navy)}.flashcard span{margin-top:16px;color:var(--muted)}
+.option{display:block;width:100%;text-align:left;background:#f6fafb;color:var(--ink);border:1px solid var(--line);margin:8px 0;font-weight:600}.option.correct{border-color:#16845e;background:#e9f7f0}.option.wrong{border-color:#c75a4a;background:#fff0ed}
+.feedback{padding:12px;border-radius:10px;background:#edf4f6;margin-top:12px}.progress{height:8px;background:#e4edf1;border-radius:10px;overflow:hidden}.progress>div{height:100%;background:var(--teal);width:0}
+input[type=text]{width:min(100%,650px);padding:12px;border:1px solid var(--line);border-radius:10px;background:white}
+.tutor-answer{white-space:pre-wrap;background:#f1f7f8;padding:14px;border-radius:12px;margin-top:12px}
+footer{text-align:center;color:var(--muted);padding:32px 16px;font-size:.85rem}
+@media(max-width:600px){header{padding:28px 20px}.card{padding:15px}}
+</style>
+</head>
+<body>
+<header><small>GEOMETRY • INDEPENDENT STUDY HUB</small><h1>Triangle Construction</h1><p>Learn the six construction methods with quick summaries, revision cards, a multiple-choice quiz, and a focused topic tutor. This page works offline after you save it.</p></header>
+<nav><a href="#summary">Summary cards</a><a href="#flashcards">Flashcards</a><a href="#quiz">MCQ quiz</a><a href="#tutor">Topic tutor</a></nav>
+<main>
+<section class="section" id="summary"><h2>Summary cards</h2><p class="intro">The key idea, what is given, and the construction clue for each method.</p><div class="grid" id="summaryGrid"></div></section>
+<section class="section" id="flashcards"><h2>Flashcards</h2><p class="intro">Tap the card to reveal the answer. Use the arrows to move through the deck.</p><div class="card"><div class="flashcard" id="flash" role="button" tabindex="0" aria-label="Reveal flashcard"><strong id="front">Loading…</strong><span id="back" hidden></span><span id="flipHint">Tap to reveal</span></div><div class="row" style="justify-content:space-between;margin-top:12px"><button class="secondary" id="prev">← Previous</button><span class="muted" id="flashCount"></span><button class="secondary" id="next">Next →</button></div></div></section>
+<section class="section" id="quiz"><h2>MCQ practice</h2><p class="intro">Ten questions. Your score and explanations appear as you go.</p><div class="card"><div class="row" style="justify-content:space-between"><span class="tag" id="qCount">Question 1 of 10</span><span class="muted" id="score">Score: 0</span></div><div class="progress" style="margin:12px 0 18px"><div id="progress"></div></div><h3 id="question"></h3><div id="options"></div><div class="feedback" id="feedback" hidden></div><div class="row" style="justify-content:flex-end;margin-top:14px"><button id="nextQ" disabled>Next question</button></div></div></section>
+<section class="section" id="tutor"><h2>Topic tutor</h2><p class="intro">Ask about SSS, SAS, ASA, RHS/HL, perpendicular bisectors, or angle bisectors. This built-in tutor searches a curated set of explanations and stays within triangle construction. It does not call an online AI service.</p><div class="card"><div class="row"><input id="tutorInput" type="text" placeholder="e.g. Explain why the two arcs meet at C"><button id="ask">Ask tutor</button></div><div class="row" style="margin-top:10px"><button class="secondary sample">Explain SSS</button><button class="secondary sample">When do I use RHS?</button><button class="secondary sample">How does an angle bisector work?</button></div><div id="tutorAnswer" class="tutor-answer" hidden></div></div></section>
+</main>
+<footer>Triangle Construction Study Hub • Self-contained HTML • No account or ChatGPT required</footer>
+<script>
+const methods=[
+{name:"SSS",given:"Three side lengths",idea:"Draw the base. Draw one compass arc from each endpoint using the other two side lengths as radii. Their intersection is the third vertex.",clue:"Three sides are known; no angle is required.",check:"Check all three side lengths and the triangle inequality."},
+{name:"SAS",given:"Two sides and the included angle",idea:"Draw one known side. Construct the included angle at an endpoint, measure the second known side along its ray, then join the new point to the other endpoint.",clue:"The known angle is between the two known sides.",check:"Check both side lengths and the included angle."},
+{name:"ASA",given:"Two angles and the included side",idea:"Draw the known side. Construct the given angle at each endpoint on the same side. The two rays meet at the third vertex.",clue:"The known side lies between the two known angles.",check:"Check the two given angles; the third angle completes 180°."},
+{name:"RHS / HL",given:"A right angle, hypotenuse, and one leg",idea:"Draw the known leg and construct a perpendicular at one endpoint. The hypotenuse fixes the third vertex on the perpendicular, using an arc centered at the opposite endpoint.",clue:"A right triangle is known, including its hypotenuse and one leg.",check:"Check the 90° angle and confirm the hypotenuse is the longest side."},
+{name:"Perpendicular bisector",given:"A line segment",idea:"With a compass radius greater than half the segment, draw equal-radius arcs from both endpoints. Join the two arc intersections.",clue:"The required line must cross the segment at 90° and at its midpoint.",check:"The midpoint splits the segment into equal halves."},
+{name:"Angle bisector",given:"An angle",idea:"Draw an arc centered at the vertex to mark one point on each arm. From those two points, draw equal-radius arcs that intersect inside the angle. Join the vertex to that intersection.",clue:"The angle must be split into two equal angles.",check:"Both resulting angles should have the same measure."}
+];
+const summaries=document.getElementById('summaryGrid');
+methods.forEach(m=>{const d=document.createElement('article');d.className='card';d.innerHTML=`<span class="tag">${m.name}</span><h3>${m.given}</h3><p>${m.idea}</p><p class="muted"><b>Recognition clue:</b> ${m.clue}</p><p class="muted"><b>Check:</b> ${m.check}</p>`;summaries.appendChild(d)});
+const cards=[
+["What information is given in SSS?","All three side lengths."],
+["What does SAS require?","Two side lengths and the included angle."],
+["What does ASA require?","Two angles and the side between them."],
+["What is the hypotenuse?","The side opposite the 90° angle; it is the longest side."],
+["How do you construct a perpendicular bisector?","Use equal-radius arcs from both endpoints, then join their intersections."],
+["What does an angle bisector do?","Divides one angle into two equal angles."],
+["Why must SSS arcs intersect?","The third vertex must be the given distance from both base endpoints."],
+["What is the included angle in SAS?","The angle formed by the two known sides."],
+["What angle sum applies to every triangle?","The interior angles add up to 180°."],
+["What does a right-angle square mark mean?","The two lines meet at 90°."]
+];
+let fi=0,revealed=false;const flash=document.getElementById('flash');
+function showFlash(){document.getElementById('front').textContent=cards[fi][0];document.getElementById('back').textContent=cards[fi][1];document.getElementById('back').hidden=!revealed;document.getElementById('flipHint').textContent=revealed?'Tap to hide':'Tap to reveal';document.getElementById('flashCount').textContent=`${fi+1} / ${cards.length}`;document.getElementById('prev').disabled=fi===0;document.getElementById('next').disabled=fi===cards.length-1}
+flash.addEventListener('click',()=>{revealed=!revealed;showFlash()});flash.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();revealed=!revealed;showFlash()}});
+document.getElementById('prev').onclick=()=>{fi--;revealed=false;showFlash()};document.getElementById('next').onclick=()=>{fi++;revealed=false;showFlash()};showFlash();
+const quiz=[
+["Which method uses all three side lengths?",["SAS","SSS","ASA","RHS"],1,"SSS stands for Side–Side–Side."],
+["In SAS, where must the known angle be?",["Opposite the shortest side","Between the two known sides","At any vertex","Outside the triangle"],1,"The angle included between the two known sides is required."],
+["Which method uses two angles and the side between them?",["ASA","SSS","RHS","SAS"],0,"ASA means Angle–Side–Angle."],
+["Which side is opposite the right angle?",["Base","Leg","Hypotenuse","Bisector"],2,"The hypotenuse is opposite 90° and is the longest side."],
+["For a perpendicular bisector, the compass radius must be…",["Less than half the segment","Exactly zero","Greater than half the segment","Different from each endpoint"],2,"A radius greater than half the segment makes the arcs intersect on both sides."],
+["An angle bisector creates…",["Two equal angles","Two right angles always","Two equal sides","A 180° angle"],0,"It divides the original angle into two equal angles."],
+["What is the sum of the interior angles of a triangle?",["90°","180°","270°","360°"],1,"The interior angles of every triangle sum to 180°."],
+["Which construction uses two rays meeting at a point?",["Perpendicular bisector","ASA","Angle bisector","SSS only"],1,"In ASA, the two constructed angle rays meet at the third vertex."],
+["In RHS/HL, what additional side is known besides the hypotenuse?",["One leg","All three angles","The median","The perimeter"],0,"RHS/HL uses the right angle, hypotenuse, and one leg."],
+["Why are equal-radius arcs used for a perpendicular bisector?",["To make a circle","To locate points equally distant from both endpoints","To measure an angle","To draw the base"],1,"Each arc intersection is equally distant from both segment endpoints."]
+];
+let qi=0,score=0,answered=false;
+function renderQ(){answered=false;const q=quiz[qi];document.getElementById('qCount').textContent=`Question ${qi+1} of ${quiz.length}`;document.getElementById('score').textContent=`Score: ${score}`;document.getElementById('progress').style.width=`${qi/quiz.length*100}%`;document.getElementById('question').textContent=q[0];const box=document.getElementById('options');box.innerHTML='';q[1].forEach((o,i)=>{const b=document.createElement('button');b.className='option';b.textContent=String.fromCharCode(65+i)+'. '+o;b.onclick=()=>answer(i,b);box.appendChild(b)});document.getElementById('feedback').hidden=true;document.getElementById('nextQ').disabled=true;document.getElementById('nextQ').textContent=qi===quiz.length-1?'See results':'Next question'}
+function answer(i,btn){if(answered)return;answered=true;const q=quiz[qi],ok=i===q[2];if(ok)score++;[...document.querySelectorAll('.option')].forEach((b,j)=>{b.disabled=true;if(j===q[2])b.classList.add('correct');if(j===i&&!ok)b.classList.add('wrong')});const f=document.getElementById('feedback');f.hidden=false;f.textContent=(ok?'Correct! ':'Not quite. ')+q[3];document.getElementById('score').textContent=`Score: ${score}`;document.getElementById('nextQ').disabled=false;document.getElementById('progress').style.width=`${(qi+1)/quiz.length*100}%`}
+document.getElementById('nextQ').onclick=()=>{if(qi<quiz.length-1){qi++;renderQ()}else{document.getElementById('question').textContent=`You scored ${score} out of ${quiz.length}.`;document.getElementById('options').innerHTML='';document.getElementById('feedback').hidden=false;document.getElementById('feedback').textContent=score>=8?'Excellent work — review any explanations you missed.':'Good practice. Revisit the summary cards, then try again.';document.getElementById('nextQ').textContent='Try again';document.getElementById('nextQ').disabled=false;document.getElementById('nextQ').onclick=()=>{qi=0;score=0;document.getElementById('nextQ').onclick=nextAction;renderQ()}}};
+const nextAction=()=>{if(qi<quiz.length-1){qi++;renderQ()}else{document.getElementById('nextQ').click()}};renderQ();
+function tutorAnswer(raw){const q=raw.toLowerCase();let answer='';
+if(/sss|three sides|side.side.side/.test(q))answer=methods[0].name+' — '+methods[0].idea+' Remember: the two arcs locate a point with the correct distance from both endpoints.';
+else if(/sas|included angle/.test(q))answer=methods[1].name+' — '+methods[1].idea+' The included angle must sit between the two known sides.';
+else if(/asa|two angles/.test(q))answer=methods[2].name+' — '+methods[2].idea+' The rays must be drawn on the same side of the known base.';
+else if(/rhs|hl|hypotenuse|right triangle/.test(q))answer=methods[3].name+' — '+methods[3].idea+' The hypotenuse is always opposite the 90° angle.';
+else if(/perpendicular|midpoint|bisector of a line/.test(q))answer=methods[4].name+' — '+methods[4].idea+' Use a compass radius greater than half the segment.';
+else if(/angle bisect|equal angles|split.*angle/.test(q))answer=methods[5].name+' — '+methods[5].idea+' Keep the two second-stage compass arcs at the same radius.';
+else if(/180|angle sum|angles.*triangle/.test(q))answer='The three interior angles of every triangle add to 180°. If two are known, subtract their sum from 180° to find the third.';
+else if(/compass|arc|intersection/.test(q))answer='A compass arc is part of a circle with its center at the compass point. The intersection of two arcs is a precisely located point that satisfies both radius distances.';
+else answer='I can help with the six methods: SSS, SAS, ASA, RHS/HL, perpendicular bisectors, and angle bisectors. Try asking which measurements are given, how to place the compass, or why two arcs intersect.';
+document.getElementById('tutorAnswer').hidden=false;document.getElementById('tutorAnswer').textContent=answer}
+document.getElementById('ask').onclick=()=>{const v=document.getElementById('tutorInput').value.trim();if(v)tutorAnswer(v)};
+document.getElementById('tutorInput').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('ask').click()});
+document.querySelectorAll('.sample').forEach(b=>b.onclick=()=>{document.getElementById('tutorInput').value=b.textContent;tutorAnswer(b.textContent)});
+</script>
+</body></html>
